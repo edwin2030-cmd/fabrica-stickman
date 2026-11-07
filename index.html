@@ -3,36 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fábrica Stickman — videos de curiosidades</title>
-  <meta name="description" content="Fábrica de videos de curiosidades con stickman animados.">
-  <link rel="stylesheet" href="css/estilos.css?v=11">
+  <title>Fábrica Stickman — Shorts de curiosidades</title>
+  <meta name="description" content="Fábrica de YouTube Shorts de curiosidades con stickman animados.">
+  <link rel="stylesheet" href="css/estilos.css?v=13">
 </head>
 <body>
   <header class="barra">
     <div class="barra-dentro">
       <span class="logo"><span class="logo-cabeza"></span>Fábrica <strong>Stickman</strong></span>
-      <a class="etiqueta" href="demo.html">🧪 Probar el motor</a>
+      <nav class="enlaces-barra">
+        <a class="etiqueta activa" href="index.html">🎬 Crear Short</a>
+        <a class="etiqueta" href="calendario.html">📅 Calendario</a>
+        <a class="etiqueta" href="demo.html">🧪 Motor</a>
+      </nav>
     </div>
   </header>
 
   <main>
     <section class="tarjeta">
-      <h1 class="titulo-seccion">1. ¿De qué trata el video?</h1>
+      <h1 class="titulo-seccion">1. ¿De qué trata el Short?</h1>
       <label class="campo">Tema o pregunta
         <input type="text" id="txtTema" maxlength="200" placeholder="Por ejemplo: ¿Por qué el mar es salado?">
       </label>
       <div id="temasSugeridos" class="chips" hidden></div>
 
       <div class="fila-controles">
-        <div class="grupo-botones" role="group" aria-label="Formato del video">
-          <button type="button" class="btn activo" data-formato="16:9">▭ Horizontal 16:9</button>
-          <button type="button" class="btn" data-formato="9:16">▯ Short 9:16</button>
-        </div>
+        <span class="pastilla-short">▯ Short vertical 9:16 · 1080×1920</span>
         <label class="campo-en-linea">Duración
           <select id="selMinutos">
-            <option value="1">Menos de 1 minuto</option>
-            <option value="3">Unos 3 minutos</option>
-            <option value="5">Unos 5 minutos</option>
+            <option value="30">Unos 30 segundos</option>
+            <option value="45">Unos 45 segundos</option>
+            <option value="58" selected>Casi 1 minuto (58 s)</option>
           </select>
         </label>
       </div>
@@ -58,7 +59,7 @@
       </details>
 
       <div class="fila-controles">
-        <button type="button" class="btn btn-principal" id="botonCrear">✨ Crear guion y escenas</button>
+        <button type="button" class="btn btn-principal" id="botonCrear">✨ Crear Short</button>
         <button type="button" class="btn" id="botonSugerir">💡 Sugerir temas</button>
         <button type="button" class="btn" id="botonEjemplo">📄 Ver un ejemplo</button>
       </div>
@@ -109,10 +110,10 @@
     </section>
 
     <section id="seccionExportar" class="tarjeta" hidden>
-      <h2 class="titulo-seccion">4. Descargar el video</h2>
+      <h2 class="titulo-seccion">4. Descargar el Short</h2>
       <label class="casilla"><input type="checkbox" id="chkSubtitulos" checked> Subtítulos dentro del video</label>
       <div class="fila-controles">
-        <button type="button" class="btn btn-principal" id="botonExportar">⬇ Exportar video</button>
+        <button type="button" class="btn btn-principal" id="botonExportar">⬇ Exportar Short</button>
         <button type="button" class="btn" id="botonCancelar" hidden>✖ Cancelar</button>
         <a id="enlaceDescarga" class="btn" hidden>💾 Guardar de nuevo</a>
       </div>
@@ -122,7 +123,7 @@
     </section>
 
     <section id="seccionMiniatura" class="tarjeta" hidden>
-      <h2 class="titulo-seccion">5. Miniatura para YouTube</h2>
+      <h2 class="titulo-seccion">5. Portada del Short</h2>
       <label class="campo">Texto de la miniatura
         <input type="text" id="txtMiniatura" maxlength="60" placeholder="Pocas palabras se leen mejor">
       </label>
@@ -132,25 +133,25 @@
         </label>
         <button type="button" class="btn" id="botonPose">🎲 Otra pose</button>
       </div>
-      <div class="escenario">
+      <div class="escenario escenario-portada">
         <canvas id="lienzoMiniatura" aria-label="Vista previa de la miniatura"></canvas>
       </div>
       <div class="fila-controles">
-        <button type="button" class="btn btn-principal" id="botonMiniatura">⬇ Descargar miniatura</button>
+        <button type="button" class="btn btn-principal" id="botonMiniatura">⬇ Descargar portada</button>
       </div>
-      <p class="nota">Imagen PNG de 1280×720, el tamaño que pide YouTube. Consejo: 3 a 6 palabras se leen mejor en el celular. En los Shorts, YouTube usa un fotograma del video como portada.</p>
+      <p class="nota">Imagen vertical PNG de 1080×1920, el tamaño de un Short. Consejo: 3 a 6 palabras se leen mejor en el celular. Al subir el Short desde la app de YouTube, elígela como portada si te aparece la opción; si no, escoge el fotograma más llamativo del video.</p>
     </section>
   </main>
 
   <div id="avisos" class="avisos" aria-live="polite"></div>
 
-  <script src="js/stickman.js?v=11"></script>
-  <script src="js/ia.js?v=11"></script>
-  <script src="js/voz.js?v=11"></script>
-  <script src="js/musica.js?v=11"></script>
-  <script src="js/exportar.js?v=11"></script>
-  <script src="js/miniatura.js?v=11"></script>
-  <script src="js/director.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/stickman.js?v=13"></script>
+  <script src="js/ia.js?v=13"></script>
+  <script src="js/voz.js?v=13"></script>
+  <script src="js/musica.js?v=13"></script>
+  <script src="js/exportar.js?v=13"></script>
+  <script src="js/miniatura.js?v=13"></script>
+  <script src="js/director.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>

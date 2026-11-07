@@ -9,13 +9,14 @@
 var Director = (function () {
   'use strict';
 
-  var PALABRAS_POR_MINUTO = 140;
   var PALABRAS_POR_SEGUNDO = 2.6;    // ritmo aproximado de la voz, hasta tener el audio real
-  var PALABRAS_POR_ESCENA = 20;
-  var ESCENAS_POR_LOTE = 8;          // escenas que dirige Gemini en cada pedido
+  var PALABRAS_POR_ESCENA = 13;      // escenas cortas: en un Short la imagen cambia cada 4 o 5 s
+  var ESCENAS_POR_LOTE = 14;         // un Short entero se dirige en un solo pedido a Gemini
+  var DURACIONES = [30, 45, 58];     // segundos posibles de un Short (YouTube corta en 60)
   var MAX_DICE = 40;                 // caracteres máximos de un bocadillo
   var MAX_TEXTO = 40;                // caracteres máximos de un texto grande
-  var ANIMACIONES = ['aparecer', 'flotar', 'latir', 'girar', 'temblar', 'caer', 'rebotar', 'cruzar', 'orbitar', 'balancear', 'crecer', 'explotar'];
+  var ANIMACIONES = ['aparecer', 'flotar', 'latir', 'girar', 'temblar', 'caer', 'rebotar', 'cruzar', 'orbitar', 'balancear', 'crecer', 'explotar',
+    'zoom', 'deslizar', 'saltar', 'parpadear', 'espiral', 'gelatina', 'brillar'];
   // Cómo entra el amigo cuando no estaba en la escena anterior (se van turnando).
   var ENTRADAS = ['caminar', 'correr', 'patinar', 'caminar', 'bici', 'moonwalk'];
 
@@ -52,20 +53,31 @@ var Director = (function () {
     cabezaExplota: 'le explota la cabeza de asombro: ideal para el dato más sorprendente', idea: 'se le ocurre una idea, aparece una bombilla',
     dudar: 'duda, aparece un signo de pregunta', alarma: 'da la alarma agitando los brazos', susurrar: 'cuenta un secreto',
     apuntarArriba: 'señala hacia el cielo', apuntarAbajo: 'señala hacia el suelo', mirarLejos: 'mira a lo lejos con la mano en la frente',
-    cansado: 'está agotado y jadea'
+    cansado: 'está agotado y jadea',
+    dab: 'hace el paso dab', floss: 'baila el floss', facepalm: 'se da una palmada en la cara',
+    pulgarArriba: 'levanta el pulgar (me gusta)', escuchar: 'pone la mano en la oreja para escuchar',
+    zombi: 'camina como zombi', ninja: 'camina a escondidas como ninja', superheroe: 'pose de superhéroe con las manos en la cintura',
+    musculos: 'presume sus músculos', gritar: 'grita con un megáfono', suplicar: 'suplica de rodillas',
+    selfie: 'se toma una selfie', nervioso: 'está nervioso y suda', mirarReloj: 'mira el reloj con prisa',
+    karate: 'lanza una patada de karate', malabares: 'hace malabares', saltarCuerda: 'salta la cuerda',
+    lanzarBeso: 'lanza un beso', aplastado: 'cae aplastado y mareado', teletransportar: 'se teletransporta con chispas'
   };
 
   var SIGNIFICADO_EFECTOS = {
     confeti: 'celebración', lluvia: 'lluvia o agua', nieve: 'frío o invierno', burbujas: 'bajo el agua o química',
     hojas: 'otoño o naturaleza', corazones: 'amor o salud', dinero: 'dinero o riqueza', estrellas: 'magia o algo increíble',
     humo: 'incendio, volcán o contaminación', chispas: 'fuego o electricidad', viento: 'aire o velocidad',
-    rayos: 'tormenta o energía', explosion: 'una explosión o un dato impactante'
+    rayos: 'tormenta o energía', explosion: 'una explosión o un dato impactante',
+    fuegosArtificiales: 'fiesta o récord', velocidad: 'algo rapidísimo o un dato que impacta (líneas de anime)',
+    glitch: 'error, tecnología o algo que no debería pasar', reflector: 'misterio o secreto, foco sobre el personaje'
   };
 
   var SIGNIFICADO_CAMARAS = {
     normal: 'acercamiento muy lento', acercar: 'se acerca poco a poco, para crear intriga', alejar: 'se aleja, para revelar algo grande',
     impacto: 'acercamiento brusco, para un dato impactante', sacudir: 'tiembla, para algo peligroso o enorme',
-    paneo: 'se desliza de lado', balanceo: 'se mece suave, para sueños, mareos o el mar'
+    paneo: 'se desliza de lado', balanceo: 'se mece suave, para sueños, mareos o el mar',
+    golpes: 'zoom al ritmo, para dar energía', vertical: 'se desliza de abajo hacia arriba',
+    mano: 'cámara en mano, como grabado con el celular', giro: 'entra girando, para el gancho o un cambio de tema'
   };
 
   function listaCon(significados) {
@@ -96,9 +108,9 @@ var Director = (function () {
 
   function sugerirTemas() {
     var prompt = [
-      'Eres guionista de un canal de YouTube en español latino de curiosidades y datos sorprendentes.',
+      'Eres guionista de un canal de YouTube Shorts en español latino de curiosidades y datos sorprendentes.',
       'Propón 6 temas ORIGINALES y variados (ciencia, cuerpo humano, animales, historia, espacio, tecnología, dinero, comida).',
-      'Cada tema es una pregunta corta y llamativa que dé curiosidad, por ejemplo: "¿Por qué el mar es salado?".',
+      'Cada tema es una pregunta corta y llamativa que se pueda responder en menos de 1 minuto, por ejemplo: "¿Por qué el mar es salado?".',
       'Responde SOLO con JSON válido: {"temas": ["...", "..."]}'
     ].join('\n');
     return IA.pedirJSON(prompt).then(function (d) {
@@ -110,27 +122,29 @@ var Director = (function () {
 
   /* ---------------- 2. Guion ---------------- */
 
-  function escribirGuion(tema, minutos) {
-    minutos = minutos === 3 || minutos === 5 ? minutos : 1;
-    var palabras = minutos === 1 ? 125 : minutos * PALABRAS_POR_MINUTO;
+  function escribirGuion(tema, segundos) {
+    segundos = DURACIONES.indexOf(+segundos) !== -1 ? +segundos : 58;
+    var palabras = Math.round(segundos * 2.35);
     var escenas = Math.max(6, Math.round(palabras / PALABRAS_POR_ESCENA));
 
     var prompt = [
-      'Eres guionista de un canal de YouTube en español latino de curiosidades y datos, animado con muñequitos de palitos (stickman).',
-      'Tema del video: "' + recortar(tema, 200) + '".',
-      'Escribe la narración (voz en off) para un video de ' + (minutos === 1 ? 'menos de 1 minuto (Short)' : 'unos ' + minutos + ' minutos') +
-        ', unas ' + palabras + ' palabras en total, dividida en ' + escenas + ' escenas.',
-      'Reglas:',
-      '- Cada escena tiene 1 o 2 frases cortas (entre 12 y 25 palabras), fáciles de leer en voz alta.',
-      '- La primera escena es un gancho que atrape en 3 segundos: una pregunta intrigante o el dato más sorprendente.',
+      'Eres guionista de un canal de YouTube SHORTS en español latino de curiosidades y datos, animado con muñequitos de palitos (stickman).',
+      'Tema del Short: "' + recortar(tema, 200) + '".',
+      'Escribe la narración (voz en off) para un Short vertical de unos ' + segundos + ' segundos: unas ' + palabras + ' palabras en total,',
+      'divididas en ' + escenas + ' escenas.',
+      'Reglas para que la gente lo vea completo y lo repita:',
+      '- Escena 1 = GANCHO de máximo 10 palabras: el dato más sorprendente o una pregunta que intrigue. Nada de saludos ni "hoy te voy a contar".',
+      '- Cada escena tiene UNA frase corta (entre 8 y 16 palabras). Ritmo rápido, sin relleno.',
+      '- A la mitad, un giro o un segundo dato que sorprenda todavía más.',
+      '- La última escena remata y conecta con la primera, para que al repetirse el Short tenga sentido (bucle).',
+      '  Si pides seguir el canal, que sean 3 o 4 palabras como mucho.',
       '- Cuenta datos VERDADEROS y comprobables. Si no estás seguro de una cifra, no la inventes.',
       '- Escribe los números con cifras y punto de miles (384.400 km, 1.000 millones).',
       '- Tono cercano, curioso y divertido, de tú a tú. Sin groserías.',
-      '- La última escena cierra con una conclusión breve y pide suscribirse en pocas palabras.',
       'Responde SOLO con JSON válido, sin texto antes ni después:',
       '{',
-      '  "titulo": "título corto y llamativo para YouTube (máximo 70 caracteres)",',
-      '  "descripcion": "descripción para YouTube en 2 o 3 frases",',
+      '  "titulo": "título corto y llamativo (máximo 55 caracteres), sin hashtags",',
+      '  "descripcion": "1 o 2 frases y al final 3 hashtags, uno de ellos #shorts",',
       '  "etiquetas": ["5 a 8 etiquetas"],',
       '  "escenas": [{"narracion": "texto de la escena"}]',
       '}'
@@ -143,11 +157,13 @@ var Director = (function () {
         return { narracion: texto(e && (e.narracion || e.texto)) };
       }).filter(function (e) { return e.narracion; });
       if (!lista.length || !texto(d.titulo)) throw new Error('Gemini no respondió en el formato esperado. Intenta de nuevo.');
+      var descripcion = texto(d.descripcion);
+      if (!/#shorts/i.test(descripcion)) descripcion = (descripcion + ' #shorts').trim();
       return {
         tema: texto(tema),
-        minutos: minutos,
-        titulo: recortar(d.titulo, 100),
-        descripcion: texto(d.descripcion),
+        segundos: segundos,
+        titulo: recortar(texto(d.titulo).replace(/#\S+/g, ''), 70),
+        descripcion: descripcion,
         etiquetas: (Array.isArray(d.etiquetas) ? d.etiquetas : []).map(texto).filter(Boolean).slice(0, 12),
         escenas: lista
       };
@@ -162,7 +178,8 @@ var Director = (function () {
       return 'Escena ' + (i + 1) + ': "' + plan.escenas[i].narracion + '"';
     }).join('\n');
     return [
-      'Eres el director de animación de un video de curiosidades con muñequitos de palitos. Título: "' + plan.titulo + '".',
+      'Eres el director de animación de un YouTube SHORT vertical (9:16) de curiosidades con muñequitos de palitos. Título: "' + plan.titulo + '".',
+      'En un Short la gente desliza si algo no se mueve: cada escena necesita movimiento claro y algo nuevo en pantalla.',
       'Hay dos personajes: "presentador" (cuenta la curiosidad, aparece en TODAS las escenas) y "amigo"',
       '(aparece en algunas escenas, más o menos la mitad, para reaccionar, sorprenderse o hacer una pregunta).',
       'Para cada escena decide qué hacen mientras se escucha la narración. Opciones permitidas (usa EXACTAMENTE estos nombres):',
@@ -178,12 +195,14 @@ var Director = (function () {
       'Reglas:',
       '- Cada personaje hace de 1 a 3 acciones seguidas por escena, variadas y acordes a la emoción de la narración.',
       '- Sé creativo y haz el video divertido: no repitas siempre hablar y explicar. Busca la acción o el objeto más visual para lo que se cuenta',
+      '- La escena 1 (el gancho) lleva SIEMPRE camara (impacto, giro o golpes), un objeto con animacion zoom, espiral o explotar y un texto grande.',
+      '- Usa las animaciones de objeto variadas (zoom, deslizar, saltar, espiral, gelatina, brillar…) y no repitas la misma acción dos escenas seguidas.',
       '  (si hablan del mar, que nade con fondo mar; si es de cocina, que cocine con disfraz chef).',
-      '- El fondo debe mostrar dónde ocurre lo que se cuenta. Usa efecto y camara solo cuando sumen, no en todas las escenas.',
+      '- El fondo debe mostrar dónde ocurre lo que se cuenta. Usa camara en la mayoría de escenas y efecto cuando sume.',
       '- "dice" es opcional: un bocadillo corto (máximo 6 palabras) que NO repite la narración. Úsalo solo en algunas escenas.',
       '- "texto" es opcional: una frase o cifra grande en pantalla (máximo 5 palabras). Si la escena tiene una cifra clave,',
       '  ponla con "contar": true para que el número suba contando (ejemplo: "384.400 km").',
-      '- Mantén el mismo fondo en escenas seguidas salvo que cambiar tenga sentido.',
+      '- Cambia de fondo cada 2 o 3 escenas para que el Short se sienta rápido.',
       'Escenas a dirigir:',
       escenas,
       'Responde SOLO con JSON válido, una entrada por escena y en el mismo orden:',
@@ -281,7 +300,7 @@ var Director = (function () {
   // amigoAntes: si el amigo ya estaba en la escena anterior (si no, entra caminando).
   // numero: cuál escena es (para que las entradas del amigo se vayan turnando).
   function componerEscena(direccion, duracion, formato, amigoAntes, reparto, numero) {
-    var lugar = LUGARES[formato] || LUGARES['16:9'];
+    var lugar = LUGARES[formato] || LUGARES['9:16'];
     var d = direccion || normalizarDireccion({});
     var conAmigo = d.personajes.some(function (p) { return p.quien === 'amigo'; });
     var disposicion = conAmigo ? lugar.dos : lugar.solo;
@@ -345,7 +364,7 @@ var Director = (function () {
     });
     // Transición cuando cambia el lugar y, si no, cada 4 escenas: en todas cansaría.
     lista.forEach(function (escena, i) {
-      if (!i || (escena.fondo === lista[i - 1].fondo && i % 4)) return;
+      if (!i || (escena.fondo === lista[i - 1].fondo && i % 3)) return;
       var tipo = Stickman.TRANSICIONES[transiciones++ % Stickman.TRANSICIONES.length];
       escena.transEntra = tipo;
       lista[i - 1].transSale = tipo;
@@ -360,6 +379,7 @@ var Director = (function () {
     normalizarDireccion: normalizarDireccion,
     componer: componer,
     duracionEstimada: duracionEstimada,
+    DURACIONES: DURACIONES,
     REPARTO: REPARTO
   };
 })();

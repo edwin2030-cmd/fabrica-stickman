@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendario de Shorts — Fábrica Stickman</title>
+  <meta name="description" content="Plan de publicación de 2 Shorts por día con horas, metas y vistas esperadas.">
+  <link rel="stylesheet" href="css/estilos.css?v=13">
+  <link rel="stylesheet" href="css/calendario.css?v=13">
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-dentro">
+      <span class="logo"><span class="logo-cabeza"></span>Fábrica <strong>Stickman</strong></span>
+      <nav class="enlaces-barra">
+        <a class="etiqueta" href="index.html">🎬 Crear Short</a>
+        <a class="etiqueta activa" href="calendario.html">📅 Calendario</a>
+        <a class="etiqueta" href="demo.html">🧪 Motor</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="tarjeta">
+      <h1 class="titulo-seccion">📅 Calendario de Shorts: 2 por día</h1>
+      <p class="nota primera">Cada día tiene 2 temas, a qué hora publicarlos y cuántas vistas esperar. Pulsa <strong>🎬 Crear</strong> y el tema se abre listo en la fábrica. Todo se guarda en este navegador.</p>
+
+      <div class="cal-config">
+        <label class="campo">Empieza el
+          <input type="date" id="fechaInicio">
+        </label>
+        <fieldset class="cal-horas">
+          <legend>Lunes a viernes</legend>
+          <input type="time" id="horaSemana1" aria-label="Primer Short, lunes a viernes">
+          <input type="time" id="horaSemana2" aria-label="Segundo Short, lunes a viernes">
+        </fieldset>
+        <fieldset class="cal-horas">
+          <legend>Sábado y domingo</legend>
+          <input type="time" id="horaFinde1" aria-label="Primer Short, fin de semana">
+          <input type="time" id="horaFinde2" aria-label="Segundo Short, fin de semana">
+        </fieldset>
+      </div>
+      <p class="nota cal-zona" id="notaZona"></p>
+      <div class="fila-controles">
+        <button type="button" class="btn btn-principal" id="botonRehacer">🔄 Armar calendario</button>
+        <button type="button" class="btn" id="botonGemini">✨ Temas nuevos con Gemini (próximos 7 días)</button>
+        <button type="button" class="btn" id="botonMas">➕ 4 semanas más</button>
+        <button type="button" class="btn" id="botonIcs">🔔 Recordatorios para tu celular (.ics)</button>
+      </div>
+      <p id="estado" class="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="titulo-seccion">🎯 Metas</h2>
+      <div class="metas" id="metas"></div>
+      <details class="cal-fases">
+        <summary>Cómo se calcularon las vistas esperadas</summary>
+        <div id="tablaFases"></div>
+        <p class="nota">Son estimaciones orientativas para un canal nuevo de Shorts, no una promesa: YouTube no garantiza vistas y un solo Short puede quedarse en 100 o pasar de 100.000. Registra las vistas reales de cada Short (a las 48 horas) y las metas se comparan con lo que de verdad está pasando.</p>
+      </details>
+    </section>
+
+    <section class="tarjeta">
+      <div class="cal-cabeza">
+        <h2 class="titulo-seccion">🗓 Plan</h2>
+        <div class="grupo-botones" id="pestanas" role="tablist" aria-label="Semanas"></div>
+      </div>
+      <div class="semana" id="semana"></div>
+    </section>
+
+    <section class="tarjeta">
+      <h2 class="titulo-seccion">💡 Para que un Short tenga más vistas</h2>
+      <ul class="consejos">
+        <li><strong>Los primeros 2 segundos deciden todo.</strong> La fábrica ya empieza con el dato más fuerte; no le pongas saludo.</li>
+        <li><strong>Que se vea completo.</strong> Los de 30 a 45 segundos se terminan de ver más que los de casi 1 minuto.</li>
+        <li><strong>Bucle.</strong> El final conecta con el inicio: si alguien lo ve dos veces, cuenta doble.</li>
+        <li><strong>Constancia.</strong> Publicar todos los días a la misma hora le enseña al algoritmo cuándo mostrarte.</li>
+        <li><strong>Título con curiosidad</strong> y 3 hashtags en la descripción, uno de ellos #shorts.</li>
+        <li><strong>Revisa a las 48 horas.</strong> Si un tema funcionó mucho mejor que los demás, haz otro de la misma categoría.</li>
+        <li><strong>Responde comentarios</strong> la primera hora: ayuda a que el Short se siga mostrando.</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+
+  <script src="js/ia.js?v=13"></script>
+  <script src="js/calendario.js?v=13"></script>
+</body>
+</html>

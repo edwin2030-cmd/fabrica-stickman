@@ -143,3 +143,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .personaje-opciones fieldset { border: 1px solid #e6e0d4; border-radius: 10px; padding: 8px 12px 10px; display: flex; flex-wrap: wrap; gap: 10px; }
 .personaje-opciones legend { font-weight: 700; font-size: .9rem; padding: 0 4px; }
 .personaje-opciones .nota { margin-top: 0; }
+
+
+/* Shorts y calendario */
+.enlaces-barra { display: flex; flex-wrap: wrap; gap: 8px; }
+a.etiqueta.activa { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.pastilla-short { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 700; padding: 7px 12px; border-radius: 10px; background: var(--fondo); border: 1px solid var(--borde); }
+#lienzoMiniatura { display: block; width: auto; max-width: 100%; max-height: 72vh; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }

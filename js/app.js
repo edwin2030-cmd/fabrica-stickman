@@ -9,6 +9,8 @@
   var CLAVE_PROYECTO = 'fabricaStickman.proyecto';
   var CLAVE_REPARTO = 'fabricaStickman.reparto';
   var CLAVE_VOLUMEN = 'fabricaStickman.volumenMusica';
+  var CLAVE_CALENDARIO = 'fabricaStickman.calendario';
+  var ORDEN_ESTADOS = ['pendiente', 'creado', 'exportado', 'publicado'];
   var COLORES_PERSONAJE = [
     ['#e63946', 'Rojo'], ['#2a6fdb', 'Azul'], ['#2b9348', 'Verde'], ['#7b2cbf', 'Morado'], ['#f77f00', 'Naranja'],
     ['#ff4d8d', 'Rosa'], ['#00a6a6', 'Turquesa'], ['#e9b100', 'Amarillo'], ['#8d5524', 'Café'], ['#1d1d1f', 'Negro']
@@ -57,7 +59,7 @@
 
   var lienzo = document.getElementById('lienzo');
   var ctx = lienzo.getContext('2d');
-  var formato = '16:9';
+  var formato = '9:16';   // la fábrica solo hace Shorts
   var proyecto = null;
   var escenas = [], inicios = [], total = 0;   // escenas listas para dibujar y en qué segundo empieza cada una
   var t = 0, reproduciendo = false, ultimo = null, ocupado = false;
@@ -132,7 +134,6 @@
     try {
       var d = JSON.parse(localStorage.getItem(CLAVE_PROYECTO) || 'null');
       if (d && d.proyecto && d.proyecto.escenas && d.proyecto.escenas.length) {
-        if (TAMANOS[d.formato]) formato = d.formato;
         return d.proyecto;
       }
     } catch (e) { /* guardado dañado */ }
@@ -396,7 +397,8 @@
       enlace.download = nombreArchivo(r.extension);
       enlace.hidden = false;
       enlace.click();
-      $('estadoExportar').textContent = '✅ Video listo: ' + enlace.download + ' (' + (r.archivo.size / 1048576).toFixed(1).replace('.', ',') + ' MB). Se descargó a tu carpeta de Descargas.';
+      if (proyecto.calendarioId) marcarCalendario(proyecto.calendarioId, 'exportado');
+      $('estadoExportar').textContent = '✅ Short listo: ' + enlace.download + ' (' + (r.archivo.size / 1048576).toFixed(1).replace('.', ',') + ' MB). Se descargó a tu carpeta de Descargas.';
     }).catch(function (e) {
       $('estadoExportar').textContent = '';
       if (!/cancelada/.test(e.message)) aviso(e.message, 'error'); else aviso('Exportación cancelada.');
@@ -463,24 +465,37 @@
     bloquear(true);
     ponerPlay(false);
     var inicio = Date.now();
-    faltan.reduce(function (cadena, i, k) {
-      return cadena.then(function () {
-        var paso = 'escena ' + (k + 1) + ' de ' + faltan.length;
-        estado('🎙 Narrando la ' + paso + '…');
-        return Voz.obtener(p.escenas[i].narracion, locutor, function (queda) {
-          estado('⏳ Gemini pide esperar un momento (' + paso + ')… ' + queda + ' s');
-        }).then(function (clip) {
-          if (p !== proyecto || locutor !== proyecto.locutor) throw new Error('Se cambió el proyecto o la voz; pulsa 🎙 de nuevo.');
-          ponerVoz(i, clip);
-          guardar();
-        });
+    // Las escenas que ya se narraron antes no se vuelven a pedir.
+    Promise.all(faltan.map(function (i) {
+      return Voz.leer(Voz.clave(p.escenas[i].narracion, locutor));
+    })).then(function (guardados) {
+      var pendientes = faltan.filter(function (i, k) {
+        if (guardados[k]) ponerVoz(i, guardados[k]);
+        return !guardados[k];
       });
-    }, Promise.resolve()).then(function () {
+      var textos = pendientes.map(function (i) { return p.escenas[i].narracion; });
+      var bloques = Voz.agrupar(textos);
+      return bloques.reduce(function (cadena, bloque, k) {
+        return cadena.then(function () {
+          var paso = 'parte ' + (k + 1) + ' de ' + bloques.length;
+          estado('🎙 Narrando la ' + paso + ' (' + bloque.length + (bloque.length === 1 ? ' escena' : ' escenas') + ')…');
+          return Voz.narrarBloque(bloque.map(function (n) { return textos[n]; }), locutor, function (queda) {
+            estado('⏳ Gemini pide esperar un momento (' + paso + ')… ' + queda + ' s');
+          }).then(function (trozos) {
+            if (p !== proyecto || locutor !== proyecto.locutor) throw new Error('Se cambió el proyecto o la voz; pulsa 🎙 de nuevo.');
+            trozos.forEach(function (clip, n) { ponerVoz(pendientes[bloque[n]], clip); });
+            guardar();
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
       estado('✅ Voz lista en ' + Math.round((Date.now() - inicio) / 1000) + ' s. Pulsa ▶ Reproducir para escucharlo.');
       t = 0;
     }).catch(function (e) {
       estado('');
       aviso(e.message, 'error');
+      // Un bloque partido en dos pudo dejar guardada una mitad: que cuente como narrada.
+      return cargarVoces();
     }).finally(function () {
       if (p === proyecto) {
         recomponer();
@@ -503,7 +518,7 @@
     mostrarVolumen();
     clips = [];
     $('txtTema').value = p.tema || '';
-    $('selMinutos').value = String(p.minutos || 1);
+    $('selMinutos').value = String(Director.DURACIONES.indexOf(p.segundos) !== -1 ? p.segundos : 58);
     $('tituloVideo').textContent = p.titulo;
     $('seccionVideo').hidden = false;
     $('seccionEscenas').hidden = false;
@@ -528,13 +543,42 @@
       var url = URL.createObjectURL(archivo);
       var a = document.createElement('a');
       a.href = url;
-      a.download = nombreArchivo('png').replace(/(-short)?\.png$/, '-miniatura.png');
+      a.download = nombreArchivo('png').replace(/(-short)?\.png$/, '-portada-short.png');
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      aviso('Miniatura guardada en tu carpeta de Descargas.');
+      aviso('Portada guardada en tu carpeta de Descargas.');
     }, 'image/png');
+  }
+
+  /* ---------------- Calendario ---------------- */
+
+  // Tema que llegó desde el calendario (calendario.html → index.html?cal=ID).
+  var slotPedido = null;
+
+  function leerCalendario() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_CALENDARIO) || 'null'); } catch (e) { return null; }
+  }
+
+  // Avanza el estado de un Short del calendario (nunca lo hace retroceder).
+  function marcarCalendario(id, nuevo) {
+    var c = leerCalendario();
+    if (!c || !c.slots || !c.slots[id]) return;
+    if (ORDEN_ESTADOS.indexOf(nuevo) <= ORDEN_ESTADOS.indexOf(c.slots[id].estado)) return;
+    c.slots[id].estado = nuevo;
+    try { localStorage.setItem(CLAVE_CALENDARIO, JSON.stringify(c)); } catch (e) { /* sin espacio */ }
+  }
+
+  function temaDelCalendario() {
+    var m = /[?&]cal=([\w-]+)/.exec(location.search);
+    var c = m && leerCalendario();
+    var slot = c && c.slots && c.slots[m[1]];
+    if (!slot) return;
+    slotPedido = slot;
+    $('txtTema').value = slot.tema;
+    estado('📅 Tema del calendario para publicar el ' + slot.fechaTexto + ' a las ' + slot.horaTexto + ' — pulsa ✨ Crear Short.');
+    $('txtTema').focus();
   }
 
   /* ---------------- Acciones con Gemini ---------------- */
@@ -542,18 +586,21 @@
   function crear() {
     var tema = $('txtTema').value.trim();
     if (!tema) { aviso('Escribe un tema o pulsa 💡 Sugerir temas.', 'error'); $('txtTema').focus(); return; }
-    var minutos = +$('selMinutos').value;
+    var segundos = +$('selMinutos').value;
+    var deCalendario = slotPedido && slotPedido.tema === tema ? slotPedido.id : null;
     var inicio = Date.now();
     bloquear(true);
     ponerPlay(false);
     estado('✍️ Gemini está escribiendo el guion…');
-    Director.escribirGuion(tema, minutos).then(function (plan) {
+    Director.escribirGuion(tema, segundos).then(function (plan) {
+      if (deCalendario) plan.calendarioId = deCalendario;
       estado('🎬 Dirigiendo las escenas… 0 de ' + plan.escenas.length);
       return Director.dirigir(plan, null, function (hechas, de) {
         estado('🎬 Dirigiendo las escenas… ' + hechas + ' de ' + de);
       });
     }).then(function (plan) {
       mostrarProyecto(plan);
+      if (plan.calendarioId) marcarCalendario(plan.calendarioId, 'creado');
       estado('✅ Listo en ' + Math.round((Date.now() - inicio) / 1000) + ' s. Pulsa ▶ Reproducir para verlo.');
       $('seccionVideo').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function (e) {
@@ -725,6 +772,7 @@
   var guardado = cargarGuardado();
   ajustarLienzo();
   if (guardado) mostrarProyecto(guardado);
+  temaDelCalendario();
 
   // Para pruebas automáticas: ?ejemplo&t=5&formato=9:16 congela ese segundo del ejemplo.
   var q = location.search;

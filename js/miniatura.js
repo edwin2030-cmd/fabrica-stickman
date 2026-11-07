@@ -1,13 +1,14 @@
 /* ==========================================================
-   Miniatura para YouTube (1280 × 720): fondo de color con rayos,
-   el presentador en grande con una pose llamativa, el objeto
-   que más aparece en el video y el título en letras gordas.
+   Portada vertical del Short (1080 × 1920): fondo de color con rayos,
+   el título arriba en letras gordas (fuera de la zona que tapan los
+   botones de YouTube), el objeto que más aparece en el video y el
+   presentador en grande con una pose llamativa.
    ========================================================== */
 
 var Miniatura = (function () {
   'use strict';
 
-  var W = 1280, H = 720;
+  var W = 1080, H = 1920;
   var COLORES = {
     amarillo: { nombre: 'Amarillo', centro: '#ffe45c', borde: '#ffb703', resalte: '#e63946' },
     rojo: { nombre: 'Rojo', centro: '#ff6b6b', borde: '#c1121f', resalte: '#ffd60a' },
@@ -25,7 +26,11 @@ var Miniatura = (function () {
     { accion: 'cabezaExplota', expresion: 'sorpresa' },
     { accion: 'idea', expresion: 'feliz' },
     { accion: 'alarma', expresion: 'sorpresa' },
-    { accion: 'victoria', expresion: 'estrellas' }
+    { accion: 'victoria', expresion: 'estrellas' },
+    { accion: 'dab', expresion: 'cerrados' },
+    { accion: 'musculos', expresion: 'feliz' },
+    { accion: 'superheroe', expresion: 'feliz' },
+    { accion: 'facepalm', expresion: 'cerrados' }
   ];
   var OBJETO_POR_DEFECTO = 'pregunta';
 
@@ -49,7 +54,7 @@ var Miniatura = (function () {
   }
 
   function fondo(ctx, c) {
-    var cx = W * 0.72, cy = H * 0.45;
+    var cx = W * 0.5, cy = H * 0.6;
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.8);
     g.addColorStop(0, c.centro);
     g.addColorStop(1, c.borde);
@@ -74,7 +79,7 @@ var Miniatura = (function () {
   // Reparte el texto en líneas y busca el tamaño más grande que cabe.
   function acomodar(ctx, texto, ancho, alto) {
     var palabras = texto.split(' ');
-    for (var tam = 140; tam >= 44; tam -= 4) {
+    for (var tam = 190; tam >= 60; tam -= 4) {
       ctx.font = '900 ' + tam + 'px "Arial Black", Impact, system-ui, sans-serif';
       var lineas = [], actual = '', cabe = true;
       palabras.forEach(function (p) {
@@ -83,23 +88,24 @@ var Miniatura = (function () {
         else { if (actual) lineas.push(actual); actual = p; if (ctx.measureText(p).width > ancho) cabe = false; }
       });
       if (actual) lineas.push(actual);
-      if (cabe && lineas.length <= 4 && lineas.length * tam * 1.08 <= alto) return { tam: tam, lineas: lineas };
+      if (cabe && lineas.length <= 5 && lineas.length * tam * 1.08 <= alto) return { tam: tam, lineas: lineas };
     }
-    return { tam: 44, lineas: lineas };
+    return { tam: 60, lineas: lineas };
   }
 
   function titulo(ctx, texto, c) {
     texto = texto.toLocaleUpperCase('es');
     if (!texto) return;
-    var ancho = W * 0.5, alto = H * 0.84;
+    var ancho = W * 0.86, alto = H * 0.3;
     var r = acomodar(ctx, texto, ancho, alto);
     var paso = r.tam * 1.08;
     // Se resalta la línea con un número o, si no hay, la última.
     var resaltada = r.lineas.findIndex(function (l) { return /\d/.test(l); });
     if (resaltada === -1) resaltada = r.lineas.length - 1;
     ctx.save();
-    ctx.translate(W * 0.05, H / 2 - (r.lineas.length * paso) / 2 + paso / 2);
+    ctx.translate(W / 2, H * 0.2 - (r.lineas.length * paso) / 2 + paso / 2);
     ctx.rotate(-2.5 * Math.PI / 180);
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     r.lineas.forEach(function (l, i) {
@@ -124,9 +130,9 @@ var Miniatura = (function () {
     fondo(ctx, c);
     Stickman.dibujarEscena(ctx, {
       duracion: 1000, fondo: 'ninguno',
-      personajes: [{ id: 'presentador', x: 0.8, escala: 1.55, color: aspecto.color, accesorio: aspecto.accesorio, mira: 'izquierda',
+      personajes: [{ id: 'presentador', x: 0.4, escala: 1.95, color: aspecto.color, accesorio: aspecto.accesorio, mira: 'derecha',
         acciones: [{ accion: p.accion, dur: 1000, expresion: p.expresion }] }],
-      objetos: [{ tipo: objetoPrincipal(proyecto), x: 0.63, y: 0.27, tam: 0.3, animacion: 'aparecer', desde: 0 }],
+      objetos: [{ tipo: objetoPrincipal(proyecto), x: 0.74, y: 0.43, tam: 0.36, animacion: 'aparecer', desde: 0 }],
       textos: []
     }, 1.2, W, H);
     titulo(ctx, op.texto, c);

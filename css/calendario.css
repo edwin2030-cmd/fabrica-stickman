@@ -1,0 +1,78 @@
+/* ==========================================================
+   Calendario de Shorts
+   ========================================================== */
+
+main > .tarjeta + .tarjeta { margin-top: 18px; }
+.nota.primera { margin-top: 0; }
+
+.cal-config { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-top: 14px; }
+.cal-config .campo { margin-bottom: 0; }
+.cal-config input[type="date"], .cal-horas input {
+  font: inherit; font-size: .95rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--tinta);
+}
+.cal-config .campo input { display: block; margin-top: 4px; }
+.cal-horas { border: 1px solid var(--borde); border-radius: 10px; padding: 6px 10px 10px; display: flex; gap: 8px; margin: 0; }
+.cal-horas legend { font-size: .85rem; font-weight: 600; color: var(--suave); padding: 0 4px; }
+.cal-zona { margin-top: 10px; }
+
+/* Metas */
+.metas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.meta { border: 1px solid var(--borde); border-radius: 12px; padding: 14px 16px; background: #fffdf8; }
+.meta h3 { margin: 0; font-size: 1.05rem; }
+.meta-sub { margin: 2px 0 10px; font-size: .85rem; color: var(--suave); }
+.meta dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .9rem; }
+.meta dt { color: var(--suave); }
+.meta dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meta .real { font-weight: 600; color: #2b9348; }
+.barra-meta { height: 8px; border-radius: 99px; background: #ece6d8; margin-top: 12px; overflow: hidden; }
+.barra-meta i { display: block; height: 100%; background: linear-gradient(90deg, #ffb703, var(--acento)); border-radius: 99px; transition: width .4s var(--ease-out); }
+.meta-pie { margin: 8px 0 0; font-size: .82rem; color: var(--suave); }
+.meta-subs .campo { margin: 4px 0 0; }
+.meta-subs input { display: block; width: 100%; margin-top: 4px; font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--borde); }
+
+.cal-fases { margin-top: 14px; }
+.cal-fases summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.fases { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .88rem; }
+.fases th, .fases td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--borde); }
+.fases th { color: var(--suave); font-weight: 600; }
+.fases .suave { color: var(--suave); }
+
+/* Plan */
+.cal-cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cal-cabeza .titulo-seccion { margin: 0; }
+.semana { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.dia { border: 1px solid var(--borde); border-radius: 12px; padding: 10px; background: #fffdf8; display: grid; gap: 10px; align-content: start; }
+.dia.hoy { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(230, 57, 70, .15); }
+.dia.pasado { opacity: .78; }
+.dia-cabeza { display: flex; align-items: baseline; gap: 8px; }
+.dia-nombre { font-weight: 800; }
+.dia-num { color: var(--suave); font-size: .9rem; }
+.pill-hoy { margin-left: auto; font-size: .75rem; font-weight: 700; color: #fff; background: var(--acento); border-radius: 99px; padding: 2px 9px; }
+
+.slot { border: 1px solid var(--borde); border-left: 5px solid #c9c1b0; border-radius: 10px; padding: 10px; background: var(--tarjeta); display: grid; gap: 6px; }
+.slot.estado-creado { border-left-color: #ffb703; }
+.slot.estado-exportado { border-left-color: #2a6fdb; }
+.slot.estado-publicado { border-left-color: #2b9348; }
+.slot-hora { display: grid; }
+.slot-hora b { font-size: 1.15rem; }
+.slot-hora span { font-size: .76rem; color: var(--suave); }
+.cat { justify-self: start; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #7b2cbf; background: #f3e9ff; border-radius: 99px; padding: 2px 9px; }
+.slot-tema { margin: 0; font-weight: 700; line-height: 1.3; border-radius: 6px; padding: 2px 4px; margin-left: -4px; }
+.slot-tema:hover { background: #f6f2e8; }
+.slot-tema:focus { background: #fff7d6; outline: 2px solid #ffb703; }
+.slot-meta { margin: 0; font-size: .8rem; color: var(--suave); }
+.slot-acciones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sel-estado { font: inherit; font-size: .85rem; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--borde); background: var(--tarjeta); }
+.slot-reales { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border-top: 1px dashed var(--borde); padding-top: 8px; }
+.slot-reales label { font-size: .78rem; color: var(--suave); font-weight: 600; }
+.slot-reales input { display: block; width: 96px; margin-top: 2px; font: inherit; font-size: .9rem; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--borde); }
+.slot-veredicto { margin: 0; flex-basis: 100%; font-size: .8rem; color: var(--suave); }
+.slot-veredicto.bien { color: #2b9348; font-weight: 700; }
+.slot-veredicto.bajo { color: #c1121f; }
+
+.consejos { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+
+@media (max-width: 600px) {
+  .grupo-botones { flex-wrap: wrap; }
+  .fases { font-size: .8rem; }
+}
