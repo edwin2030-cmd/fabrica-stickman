@@ -6,6 +6,11 @@
 *clave*
 *secret*
 *password*
+*credencial*
+*token*
+*.pem
+*.key
+*.log
 .env
 .env.*
 .dev.vars

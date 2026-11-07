@@ -13,10 +13,10 @@ var IA = (function () {
 
   function mensajeDeError(estado, texto) {
     texto = texto || '';
-    if (estado === 503 || /demand|overloaded|unavailable/i.test(texto)) {
+    if (estado === 503) {
       return 'Gemini está muy ocupado ahora mismo. Intenta de nuevo en unos minutos.';
     }
-    if (estado === 429 || /quota|rate/i.test(texto)) {
+    if (estado === 429) {
       return 'Se alcanzó el límite gratuito de Gemini. Vuelve a intentarlo más tarde o mañana.';
     }
     if (estado === 524 || estado === 504) {
