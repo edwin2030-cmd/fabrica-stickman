@@ -113,10 +113,13 @@ var IA = (function () {
     var inicio = texto.indexOf('{');
     var fin = texto.lastIndexOf('}');
     if (inicio === -1 || fin <= inicio) throw errorDeFormato();
+    var crudo = texto.slice(inicio, fin + 1);
     try {
-      return JSON.parse(texto.slice(inicio, fin + 1));
+      return JSON.parse(crudo);
     } catch (e) {
-      throw errorDeFormato();
+      // A veces Gemini olvida la comilla de apertura de un texto ("narracion": Hola...").
+      var arreglado = crudo.replace(/(":\s*)(?=[^\s"\[\]{}\d\-tfn])/g, '$1"');
+      try { return JSON.parse(arreglado); } catch (e2) { throw errorDeFormato(); }
     }
   }
 
